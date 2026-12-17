@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#080a16" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="A stealth game about breaking into your own campus to save everyone’s work." />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>FORGE X: The Last Heist</title>
+  </head>
+  <body data-screen="loading">
+    <div id="game"></div>
+    <div id="vignette"></div>
+    <div class="bars"></div>
+
+    <section id="loading"><p>Cutting the lights…</p></section>
+
+    <section id="title" hidden>
+      <div class="title-block">
+        <h1>FORGE X<span>The Last Heist</span></h1>
+        <p class="pitch">At midnight, your campus loses everything it ever made. You have a phone, a hoodie and a friend on the radio.</p>
+        <nav class="menu">
+          <button id="btn-continue" hidden>Continue</button>
+          <button id="btn-new">New game</button>
+          <button id="btn-chapters" hidden>Chapters</button>
+          <button id="btn-how">How to play</button>
+        </nav>
+        <div class="sound">
+          <label class="volume">Sound <input id="volume" type="range" min="0" max="1" step="0.05" /></label>
+          <div class="volume voice"><label>Dev’s voice <input type="range" min="0" max="1" step="0.05" /></label><button>Mute</button></div>
+        </div>
+        <p class="turn-tip">Turn your phone sideways for a wider view.</p>
+      </div>
+    </section>
+
+    <section id="chapters" class="sheet" hidden>
+      <div class="panel">
+        <h2>Chapters</h2>
+        <nav class="chapter-list"></nav>
+        <button class="primary" data-close>Back</button>
+      </div>
+    </section>
+
+    <section id="how" class="sheet" hidden>
+      <div class="panel">
+        <h2>How to play</h2>
+        <dl class="keys for-keys">
+          <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move (arrow keys work too)</dd></div>
+          <div><dt><kbd>C</kbd></dt><dd>Crouch. Slow, but silent</dd></div>
+          <div><dt><kbd>E</kbd></dt><dd>Hack, hide or read</dd></div>
+          <div><dt><kbd>H</kbd></dt><dd>Hint, for your task or the puzzle in front of you</dd></div>
+          <div><dt><kbd>N</kbd></dt><dd>Ask Dev which way to go. The yellow arrow always points there</dd></div>
+          <div><dt><kbd>M</kbd></dt><dd>Full map. The corner map is always on</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>Pause, or step away from a device</dd></div>
+        </dl>
+        <dl class="keys for-touch">
+          <div><dt>Left thumb</dt><dd>Drag beside the map to move</dd></div>
+          <div><dt>Crouch</dt><dd>Slow, but silent</dd></div>
+          <div><dt>Big button</dt><dd>Hack, hide or read</dd></div>
+          <div><dt>Hint</dt><dd>Help with your task, or the puzzle in front of you</dd></div>
+          <div><dt>Yellow arrow</dt><dd>Points the way. Tap it and Dev explains</dd></div>
+          <div><dt>Corner map</dt><dd>Tap it to see everything you’ve found</dd></div>
+        </dl>
+        <ul class="tips">
+          <li>Light gives you away. Shadow buys you time.</li>
+          <li>Low cover only hides you while you’re crouched, and never from a drone. Drones need light to see you.</li>
+          <li>The world keeps moving while you’re on your phone or at a panel.</li>
+        </ul>
+        <button class="primary" data-close>Got it</button>
+      </div>
+    </section>
+
+    <div id="hud" hidden>
+      <div class="top-left">
+        <p class="clock" id="clock">11:08 pm</p>
+        <p class="objective-done" id="objective-done" aria-hidden="true" hidden></p>
+        <p class="objective" id="objective"></p>
+        <button class="way" id="way" aria-label="Ask Dev for directions" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 16 8 26l5-10L8 6z" /></svg>
+          <span><b id="way-far"></b><small id="way-via"></small></span>
+        </button>
+        <button class="ask" id="btn-hint"><kbd>H</kbd>Hint</button>
+        <p class="item" id="item" hidden></p>
+        <p class="countdown" id="countdown" hidden></p>
+        <p class="saved" id="saved" hidden>Checkpoint reached</p>
+      </div>
+      <button class="icon-btn" id="btn-pause" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+      </button>
+      <div class="visibility" id="visibility" data-level="dark">
+        <svg viewBox="0 0 32 20" aria-hidden="true">
+          <path class="lid" d="M2 10C6 4 11 2 16 2s10 2 14 8c-4 6-9 8-14 8S6 16 2 10Z" />
+          <circle class="iris" cx="16" cy="10" r="4.6" />
+        </svg>
+        <span id="visibility-text">In shadow</span>
+      </div>
+      <p class="room-banner" id="room-banner" aria-live="polite" hidden></p>
+      <ul class="map-key" id="map-key" aria-label="Map key" hidden>
+        <li><i class="k-you"></i>You</li><li><i class="k-goal"></i>Go here</li><li><i class="k-locked"></i>Locked</li><li class="more"><i class="k-open"></i>Open</li><li class="more"><i class="k-device"></i>Device</li><li class="more"><i class="k-hide"></i>Hide</li>
+      </ul>
+      <button class="minimap" id="minimap" aria-label="Open the full map">
+        <canvas></canvas>
+        <span id="room-name"></span>
+        <em aria-hidden="true">N</em>
+      </button>
+      <div class="prompt" id="prompt" hidden><kbd>E</kbd><span></span></div>
+      <div class="subtitle" id="subtitle" aria-live="polite" hidden><b></b><span></span></div>
+    </div>
+
+    <div id="cinema" hidden>
+      <p class="cctv-label" id="cctv-label"></p>
+      <p class="cctv-time" id="cctv-time"></p>
+      <div id="cinema-card" aria-live="polite"></div>
+      <button id="btn-skip">Skip</button>
+    </div>
+
+    <div id="touch" hidden>
+      <div class="stick-zone"><div class="stick"><i></i></div></div>
+      <button class="act crouch" id="t-crouch">Crouch</button>
+      <button class="act use" id="t-use" disabled>Use</button>
+    </div>
+
+    <section id="phone" hidden aria-label="Phone">
+      <div class="handset">
+        <div class="status"><span id="p-clock">11:08</span><span>No service</span></div>
+        <header>
+          <h2 id="p-device"></h2>
+          <p id="p-model"></p>
+          <p id="p-pin" class="pin" hidden></p>
+        </header>
+        <div class="board-wrap">
+          <i class="port in"></i>
+          <div class="board" id="board"></div>
+          <i class="port out"></i>
+        </div>
+        <footer>
+          <p id="p-hint" aria-live="polite"></p>
+          <div class="trace" id="trace" hidden><span>FORGE X is tracing you</span><i><b></b></i></div>
+          <div class="p-row">
+            <button id="p-help"><kbd>H</kbd><span>Hint</span></button>
+            <button id="p-leave">Put phone away</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <section id="card" class="sheet" hidden>
+      <div class="panel note"><h2></h2><p></p><button class="primary" data-close>Close</button></div>
+    </section>
+
+    <section id="map" class="sheet" hidden>
+      <div class="panel map-panel">
+        <h2>Map</h2>
+        <canvas></canvas>
+        <ul class="legend">
+          <li><i class="k-you"></i>You</li>
+          <li><i class="k-goal"></i>Objective</li>
+          <li><i class="k-locked"></i>Locked door</li>
+          <li><i class="k-open"></i>Open door</li>
+          <li><i class="k-hide"></i>Hiding place</li>
+          <li><i class="k-device"></i>Device</li>
+          <li><i class="k-route"></i>Way there</li>
+        </ul>
+        <p class="map-goal" id="map-goal"></p>
+        <p class="item" id="map-item" hidden></p>
+        <button class="primary" data-close>Close map</button>
+      </div>
+    </section>
+
+    <section id="pause" class="sheet" hidden>
+      <div class="panel">
+        <h2>Paused</h2>
+        <nav class="menu">
+          <button id="btn-resume">Resume</button>
+          <button id="btn-retry">Restart from checkpoint</button>
+          <button id="btn-help">How to play</button>
+          <button id="btn-quit">Quit to title</button>
+        </nav>
+        <div class="sound">
+          <label class="volume">Sound <input id="volume2" type="range" min="0" max="1" step="0.05" /></label>
+          <div class="volume voice"><label>Dev’s voice <input type="range" min="0" max="1" step="0.05" /></label><button>Mute</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="caught" hidden><h2>Caught</h2><p></p></section>
+
+    <section id="ending" hidden>
+      <div class="end-block">
+        <h2></h2>
+        <p class="end-text"></p>
+        <p class="end-next"></p>
+        <dl class="stats">
+          <div><dt>Time</dt><dd id="s-time"></dd></div>
+          <div><dt>Times spotted</dt><dd id="s-spotted"></dd></div>
+          <div><dt>Restarts</dt><dd id="s-restarts"></dd></div>
+          <div id="s-secrets-row" hidden><dt>Prototypes</dt><dd id="s-secrets"></dd></div>
+        </dl>
+        <nav class="menu"><button id="btn-next" hidden></button><button id="btn-again">Play again</button><button id="btn-title">Back to title</button></nav>
+      </div>
+    </section>
+
+    <section id="choice" hidden aria-label="What happens to FORGE X">
+      <h2>What happens to FORGE X?</h2>
+      <div class="choices">
+        <button data-end="shutdown"><b>Shut it down</b><span>Turn FORGE X off for good. Every shelf opens and the campus runs itself again.</span></button>
+        <button data-end="isolate"><b>Isolate the core</b><span>Cut it off from every door, drone and guard. It can answer questions, and never take anything again.</span></button>
+      </div>
+      <p>Everyone’s work goes home either way. Take as long as you like.</p>
+    </section>
+
+    <section id="finale" hidden>
+      <div class="finale-main">
+        <h1>FORGE X<span>The Last Heist</span></h1>
+        <p class="f-done">You finished the game. Your ending: <b id="f-ending"></b></p>
+        <p class="end-text" id="f-text"></p>
+        <dl class="stats" id="f-stats">
+          <div><dt>Chapter 3 time</dt><dd id="f-time"></dd></div>
+          <div><dt>Times spotted</dt><dd id="f-spotted"></dd></div>
+          <div><dt>Prototypes</dt><dd id="f-secrets"></dd></div>
+        </dl>
+        <nav class="menu">
+          <button id="f-again">Play again</button>
+          <button id="f-menu">Main menu</button>
+          <button id="f-other" hidden>See the other ending</button>
+        </nav>
+      </div>
+      <div class="roll" tabindex="0" aria-label="Credits">
+        <div class="roll-in">
+          <h2>Credits</h2>
+          <h3>The people</h3>
+          <dl>
+            <div><dt>The Builder</dt><dd>You</dd></div>
+            <div><dt>On the radio</dt><dd>Dev Rao</dd></div>
+            <div><dt>Founder</dt><dd>Dr. Mira Sen</dd></div>
+            <div><dt>The cupboard</dt><dd>FORGE X</dd></div>
+            <div><dt>Night shift</dt><dd>Officers Pratt, Lund, Vale, Rowe, Moss and Hale</dd></div>
+          </dl>
+          <h3>The work</h3>
+          <dl>
+            <div><dt>Tidewell</dt><dd>Tomas</dd></div>
+            <div><dt>Rover 05</dt><dd>Priya and Jonas</dd></div>
+            <div><dt>Loom, and the felt soles</dt><dd>Anika</dd></div>
+            <div><dt>Paper moth</dt><dd>Ishaan</dd></div>
+            <div><dt>Veil, and a robot hand</dt><dd>Leela</dd></div>
+            <div><dt>Echo</dt><dd>Dr. Mira Sen</dd></div>
+            <div><dt>Lumen</dt><dd>You</dd></div>
+            <div><dt>Plant</dt><dd>Gerald</dd></div>
+          </dl>
+          <h3>The game</h3>
+          <dl>
+            <div><dt>Design, writing, art, sound and code</dt><dd>Made with Claude Code</dd></div>
+            <div><dt>Engine</dt><dd>Phaser</dd></div>
+            <div><dt>Build</dt><dd>Vite</dd></div>
+            <div><dt>Type</dt><dd>Big Shoulders Display, IBM Plex</dd></div>
+          </dl>
+          <p>For everyone with something unfinished in a drawer.</p>
+          <p>Thank you for playing.</p>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
