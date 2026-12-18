@@ -232,6 +232,12 @@ body[data-phone='1'] #touch { visibility: hidden; }
 .touch .top-left { max-width: 25vw; }
 .touch .subtitle { top: calc(var(--t) + 34px); bottom: auto; max-width: min(460px, 38vw, calc(50vw - 2 * var(--l) - 16px), calc(100vw - 2 * (var(--r) + var(--mw) + 64px))); font-size: 15.5px; line-height: 1.3; }
 body[data-cinema='1'] .subtitle { top: auto; bottom: var(--b); max-width: min(620px, 64vw); }
+/* While playing on a touch screen, speech sits low, in the gap between the resting stick and the Crouch and Use buttons,
+   so it never covers the player. Short lines shrink to fit; long ones wrap and grow upwards. */
+body.touch:not([data-phone='1']):not([data-cinema='1']) .subtitle {
+  top: auto; bottom: var(--b); left: calc(var(--l) + 142px); right: calc(var(--r) + 198px); transform: none;
+  width: fit-content; max-width: 560px; margin-inline: auto; padding: 7px 13px; background: rgba(7, 9, 22, 0.68);
+}
 
 /* phone */
 #phone { z-index: 8; pointer-events: none; }
@@ -656,6 +662,7 @@ body[data-phone='1'] .ask { display: none; }
   .crouch { right: calc(var(--r) + 18px); bottom: calc(var(--b) + 122px); }
   .touch .top-left { max-width: calc(100vw - var(--l) - var(--r) - var(--mw) - 14px); }
   .touch .subtitle { top: auto; bottom: calc(var(--b) + 206px); }
+  body.touch:not([data-phone='1']):not([data-cinema='1']) .subtitle { left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); bottom: calc(var(--b) + 204px); max-width: none; padding: 5px 11px; line-height: 1.22; }
 
   #cinema p { font-size: 14px; }
   body[data-cinema='1'] .subtitle { top: auto; bottom: calc(var(--b) + 64px); max-width: calc(100vw - 36px); }
@@ -678,6 +685,8 @@ body[data-phone='1'] .ask { display: none; }
   #phone:is([data-kind='tile'], [data-kind='pin']) :is(.status, #p-model) { display: none; }
   .handset { --pw: min(372px, calc(100vw - 56px)); --ph: 232px; }
   .touch .ask { position: absolute; left: 112px; top: -6px; margin: 0; }
+  /* short screens: drop speech into the space over the stick, beside Crouch, so it stays below the player */
+  body.touch:not([data-phone='1']):not([data-cinema='1']) .subtitle { right: calc(var(--r) + 102px); bottom: calc(var(--b) + 136px); }
   body[data-phone='1'] .subtitle { padding: 6px 12px; font-size: 14px; line-height: 1.2; }
   .handset h2 { font-size: 23px; }
   .board-wrap { margin: 8px auto; }
@@ -728,6 +737,7 @@ body[data-phone='1'] .ask { display: none; }
   .touch :is(#title, #pause) .menu { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 36px; }
   .touch .title-block { width: min(480px, 62vw); }
   .room-banner { top: auto; bottom: calc(20 * var(--vh)); font-size: 32px; }
+  .touch .room-banner { top: calc(var(--t) + 40px); bottom: auto; font-size: 30px; }
   .map-goal { margin-top: 4px; font-size: 14px; }
   .map-panel .item { margin-top: 2px; font-size: 13px; }
   .end-text { font-size: 16px; margin: 8px 0 12px; }
